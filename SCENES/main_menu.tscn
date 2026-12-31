@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://vyl0h2ulr615"]
+[gd_scene format=3 uid="uid://vyl0h2ulr615"]
 
 [ext_resource type="Script" uid="uid://csdl3bsv5a58c" path="res://SCRIPTS/main_menu.gd" id="1_xfrmw"]
 [ext_resource type="Theme" uid="uid://nf3nragvjlkl" path="res://ASSETS/Styles/main_menu.tres" id="2_273u5"]
@@ -72,7 +72,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="main menu" type="Control"]
+[node name="main menu" type="Control" unique_id=1609007847]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -81,7 +81,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xfrmw")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=2087010480]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -96,36 +96,36 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(6, 6)
 
-[node name="play" type="Button" parent="VBoxContainer"]
+[node name="play" type="Button" parent="VBoxContainer" unique_id=1624059395]
 layout_mode = 2
 theme = ExtResource("2_273u5")
 theme_override_styles/normal = ExtResource("3_1hj21")
 theme_override_styles/hover = ExtResource("4_68vjf")
 text = "Play"
 
-[node name="options" type="Button" parent="VBoxContainer"]
+[node name="options" type="Button" parent="VBoxContainer" unique_id=43897442]
 layout_mode = 2
 theme = ExtResource("2_273u5")
 theme_override_styles/normal = ExtResource("3_1hj21")
 theme_override_styles/hover = ExtResource("4_68vjf")
 text = "  Options  "
 
-[node name="quit" type="Button" parent="VBoxContainer"]
+[node name="quit" type="Button" parent="VBoxContainer" unique_id=889077495]
 layout_mode = 2
 theme = ExtResource("2_273u5")
 theme_override_styles/normal = ExtResource("3_1hj21")
 theme_override_styles/hover = ExtResource("4_68vjf")
 text = "Quit"
 
-[node name="music" type="AudioStreamPlayer" parent="."]
+[node name="music" type="AudioStreamPlayer" parent="." unique_id=1679233736]
 stream = ExtResource("5_c2nvk")
 
-[node name="Title" type="Sprite2D" parent="."]
+[node name="Title" type="Sprite2D" parent="." unique_id=1396128614]
 position = Vector2(424, 236)
 scale = Vector2(8.88, 8.88)
 texture = ExtResource("6_cek1n")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2112094669]
 position = Vector2(850, 429)
 scale = Vector2(12.120001, 12.120001)
 sprite_frames = SubResource("SpriteFrames_gb6oj")

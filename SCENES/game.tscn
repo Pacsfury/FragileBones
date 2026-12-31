@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://desyaip5kp5n7" path="res://SCENES/spike_trap.tscn" id="3_l2rif"]
 [ext_resource type="PackedScene" uid="uid://iob6xb17pxwg" path="res://SCENES/music.tscn" id="4_rmssh"]
 [ext_resource type="PackedScene" uid="uid://t0imhshrw7yw" path="res://SCENES/barrel_tp.tscn" id="5_5m27e"]
+[ext_resource type="PackedScene" uid="uid://ce2jv73j21ei5" path="res://SCENES/enemy.tscn" id="7_ggca4"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_ltfqq"]
 
@@ -25,6 +26,7 @@ noise = SubResource("FastNoiseLite_ltfqq")
 
 [node name="AnimatedSprite2D" parent="Player" index="2"]
 position = Vector2(588, 179)
+animation = &"idle"
 
 [node name="mapManager" parent="." unique_id=92070889 instance=ExtResource("2_l2rif")]
 unique_name_in_owner = true
@@ -50,6 +52,11 @@ position = Vector2(2057, 335)
 
 [node name="spike_trap3" parent="spikes" unique_id=1590778610 instance=ExtResource("3_l2rif")]
 position = Vector2(2130, 335)
+
+[node name="Node" type="Node" parent="." unique_id=2121164803]
+
+[node name="Enemy" parent="Node" unique_id=1006727622 instance=ExtResource("7_ggca4")]
+position = Vector2(773.99994, 112.99999)
 
 [editable path="Player"]
 [editable path="Music"]

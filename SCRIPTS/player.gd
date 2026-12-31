@@ -23,6 +23,8 @@ var jump_count := 0
 var swinging := false
 var can_teleport := true
 
+var lives: int = 3
+
 var was_on_floor := false
 
 var is_dashing := false
@@ -38,6 +40,9 @@ func _ready() -> void:
 	sprite.play("idle")
 	was_on_floor = is_on_floor()
 
+func lose_live() -> void:
+	lives -= 1
+	if lives < 1: die()
 
 func _physics_process(delta: float) -> void:
 	if not can_dash:
