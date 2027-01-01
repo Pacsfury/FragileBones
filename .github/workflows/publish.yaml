@@ -12,6 +12,12 @@ jobs:
   export-and-deploy:
     runs-on: ubuntu-latest
 
+    env:
+      GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
+      GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -22,36 +28,67 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-      
+
       - name: Install Android build packages
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Create Android debug keystore
+        shell: bash
         run: |
-          mkdir -p "$HOME/.android"
+          keytool -genkeypair -noprompt \
+            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -validity 10000
 
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA \
-              -validity 10000
+          test -f "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
+
+          keytool -list \
+            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" \
+            -storepass android
+
+      - name: Configure Godot Android settings
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot"
+
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+          cat "$HOME/.config/godot/editor_settings-4.tres"
+
+      - name: Fix Android preset keystore settings
+        shell: bash
+        run: |
+          if [ -f export_presets.cfg ]; then
+            sed -i \
+              -e 's|^keystore/debug=.*|keystore/debug=""|' \
+              -e 's|^keystore/debug_user=.*|keystore/debug_user=""|' \
+              -e 's|^keystore/debug_password=.*|keystore/debug_password=""|' \
+              export_presets.cfg
+          else
+            echo "ERROR: export_presets.cfg not found!"
+            exit 1
           fi
 
       - name: Export Godot project
         uses: firebelley/godot-export@v8.0.0
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/.android/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         with:
           godot_executable_download_url: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           godot_export_templates_download_url: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
@@ -62,25 +99,41 @@ jobs:
           verbose: true
 
       - name: Show exported files
+        shell: bash
         run: |
           echo "=== EXPORTED FILES ==="
           find build -type f -print
 
-      - name: Locate exports
+      - name: Locate exported files
         id: locate
         shell: bash
         run: |
           set -e
 
-          WEB=$(find build -type f -name "index.html" -print -quit)
-          APK=$(find build -type f -name "*.apk" -print -quit)
-          EXE=$(find build -type f -name "*.exe" -print -quit)
-          LINUX=$(find build -type f -name "*.x86_64" -print -quit)
+          WEB=$(find build -type f -iname "index.html" -print -quit)
+          APK=$(find build -type f -iname "*.apk" -print -quit)
+          EXE=$(find build -type f -iname "*.exe" -print -quit)
+          LINUX=$(find build -type f -iname "*.x86_64" -print -quit)
 
-          [ -n "$WEB" ] || { echo "ERROR: Web export not found"; exit 1; }
-          [ -n "$APK" ] || { echo "ERROR: Android APK not found"; exit 1; }
-          [ -n "$EXE" ] || { echo "ERROR: Windows EXE not found"; exit 1; }
-          [ -n "$LINUX" ] || { echo "ERROR: Linux executable not found"; exit 1; }
+          if [ -z "$WEB" ]; then
+            echo "ERROR: Web index.html not found"
+            exit 1
+          fi
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: Android APK not found"
+            exit 1
+          fi
+
+          if [ -z "$EXE" ]; then
+            echo "ERROR: Windows EXE not found"
+            exit 1
+          fi
+
+          if [ -z "$LINUX" ]; then
+            echo "ERROR: Linux executable not found"
+            exit 1
+          fi
 
           echo "web_dir=$(dirname "$WEB")" >> "$GITHUB_OUTPUT"
           echo "android_apk=$APK" >> "$GITHUB_OUTPUT"
@@ -90,34 +143,34 @@ jobs:
           echo "All four exports found!"
 
       - name: Install Butler
+        shell: bash
         run: |
           mkdir -p "$HOME/.local/bin"
-          curl -L https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default -o /tmp/butler.zip
+
+          curl -L \
+            https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
+            -o /tmp/butler.zip
+
           unzip -o /tmp/butler.zip -d "$HOME/.local/bin"
+
           chmod +x "$HOME/.local/bin/butler"
+
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
           "$HOME/.local/bin/butler" version
 
       - name: Upload Web to itch.io
         run: |
           butler push "${{ steps.locate.outputs.web_dir }}" pacsfury12/fragile-bones-2:html5
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
       - name: Upload Android to itch.io
         run: |
           butler push "${{ steps.locate.outputs.android_apk }}" pacsfury12/fragile-bones-2:android
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
       - name: Upload Windows to itch.io
         run: |
           butler push "${{ steps.locate.outputs.windows_dir }}" pacsfury12/fragile-bones-2:windows
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
       - name: Upload Linux to itch.io
         run: |
           butler push "${{ steps.locate.outputs.linux_dir }}" pacsfury12/fragile-bones-2:linux
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
