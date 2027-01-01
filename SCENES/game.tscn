@@ -62,6 +62,7 @@ position = Vector2(773.99994, 112.99999)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=906546298]
 script = ExtResource("8_63oq4")
+TEST_TOUCH = true
 
 [node name="VirtualJoystick" type="VirtualJoystick" parent="CanvasLayer" unique_id=1344196729]
 anchors_preset = 2
@@ -76,27 +77,37 @@ joystick_size = 140.0
 tip_size = 70.0
 action_left = &"a"
 action_right = &"d"
-action_up = &"space"
+action_up = &"ui_down"
 
 [node name="Attack" type="Button" parent="CanvasLayer" unique_id=816952369]
-offset_left = 992.0
-offset_top = 462.0
-offset_right = 1017.0
-offset_bottom = 493.0
+offset_left = 994.0
+offset_top = 494.0
+offset_right = 1019.0
+offset_bottom = 525.0
 scale = Vector2(4.04, 4.04)
 theme = ExtResource("8_5j11q")
 text = " X "
 
-[node name="Dash" type="Button" parent="CanvasLayer" unique_id=625746210]
-offset_left = 237.99997
-offset_top = 472.0
-offset_right = 264.99997
-offset_bottom = 503.0
+[node name="Jump" type="Button" parent="CanvasLayer" unique_id=1838072512]
+offset_left = 875.0
+offset_top = 495.0
+offset_right = 900.0
+offset_bottom = 526.0
 scale = Vector2(4.04, 4.04)
 theme = ExtResource("8_5j11q")
-text = "->>"
+text = " ^ "
+
+[node name="Dash" type="Button" parent="CanvasLayer" unique_id=625746210]
+offset_left = 933.0
+offset_top = 355.0
+offset_right = 960.0
+offset_bottom = 386.0
+scale = Vector2(4.04, 4.04)
+theme = ExtResource("8_5j11q")
+text = ">>"
 
 [connection signal="pressed" from="CanvasLayer/Attack" to="CanvasLayer" method="_on_attack_pressed"]
+[connection signal="pressed" from="CanvasLayer/Jump" to="CanvasLayer" method="_on_jump_pressed"]
 [connection signal="pressed" from="CanvasLayer/Dash" to="CanvasLayer" method="_on_dash_pressed"]
 
 [editable path="Player"]

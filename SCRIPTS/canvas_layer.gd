@@ -15,3 +15,6 @@ func _on_attack_pressed() -> void:
 
 func _on_dash_pressed() -> void:
 	_trigger_action("dash")
+
+func _on_jump_pressed() -> void:
+	_trigger_action("space")
