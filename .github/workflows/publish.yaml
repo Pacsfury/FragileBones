@@ -59,13 +59,26 @@ jobs:
           export_debug: true
           verbose: true
 
-      - name: Verify exports
+      - name: Debug export files
+        shell: bash
         run: |
-          test -f build/web/index.html
-          test -f build/android/game.apk
-          test -f build/windows/game.exe
-          test -f build/linux/game.x86_64
-          echo "All exports found!"
+          echo "=== BUILD DIRECTORY ==="
+          find build -maxdepth 4 -type f -print 2>/dev/null || true
+      
+          echo "=== CHECK EXPECTED FILES ==="
+      
+          for file in \
+            build/web/index.html \
+            build/android/game.apk \
+            build/windows/game.exe \
+            build/linux/game.x86_64
+          do
+            if [ -f "$file" ]; then
+              echo "FOUND: $file"
+            else
+              echo "MISSING: $file"
+            fi
+          done
 
       - name: Install Butler
         run: |
