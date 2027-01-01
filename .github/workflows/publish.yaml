@@ -29,7 +29,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Create Android Debug Keystore
+      - name: Generate Android Debug Keystore
         run: |
           mkdir -p ~/.android
           keytool -genkeypair \
@@ -43,9 +43,13 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-
       - name: Export Godot Project
+        id: export
         uses: firebelley/godot-export@v8.0.0
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         with:
           godot_executable_download_url: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
           godot_export_templates_download_url: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
@@ -55,38 +59,50 @@ jobs:
           export_debug: true
           verbose: true
 
+      - name: Verify exports
+        run: |
+          test -f build/web/index.html
+          test -f build/android/game.apk
+          test -f build/windows/game.exe
+          test -f build/linux/game.x86_64
+          echo "All exports found!"
+
+      - name: Install Butler
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl --fail --location --retry 3 \
+            https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
+            -o /tmp/butler.zip
+          unzip -o /tmp/butler.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/butler"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/butler" version
+
       - name: Publish Web
-        uses: josephbmanley/butler-publish-itchio-action@v1.0.3
         env:
-          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
-          CHANNEL: html5
-          ITCH_GAME: fragile-bones-2
-          ITCH_USER: Pacsfury12
-          PACKAGE: build/web
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          butler push build/web pacsfury12/fragile-bones-2:html5
+
+      - name: Prepare Android Upload
+        run: |
+          mkdir -p build/android-upload
+          cp build/android/game.apk build/android-upload/
 
       - name: Publish Android
-        uses: josephbmanley/butler-publish-itchio-action@v1.0.3
         env:
-          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
-          CHANNEL: android
-          ITCH_GAME: fragile-bones-2
-          ITCH_USER: Pacsfury12
-          PACKAGE: build/android/game.apk
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          butler push build/android-upload pacsfury12/fragile-bones-2:android
 
       - name: Publish Windows
-        uses: josephbmanley/butler-publish-itchio-action@v1.0.3
         env:
-          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
-          CHANNEL: windows
-          ITCH_GAME: fragile-bones-2
-          ITCH_USER: Pacsfury12
-          PACKAGE: build/windows
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          butler push build/windows pacsfury12/fragile-bones-2:windows
 
       - name: Publish Linux
-        uses: josephbmanley/butler-publish-itchio-action@v1.0.3
         env:
-          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
-          CHANNEL: linux
-          ITCH_GAME: fragile-bones-2
-          ITCH_USER: Pacsfury12
-          PACKAGE: build/linux
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          butler push build/linux pacsfury12/fragile-bones-2:linux
