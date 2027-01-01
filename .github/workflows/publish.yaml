@@ -1,21 +1,19 @@
 
-name: Build and Deploy to itch.io
+name: Export and Deploy Godot Game
 
 on:
   push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build-and-deploy:
+  export-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout project
         uses: actions/checkout@v4
         with:
           lfs: true
@@ -24,30 +22,32 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
 
-      - name: Generate Android Debug Keystore
+      - name: Create Android debug keystore
         run: |
-          mkdir -p ~/.android
-          keytool -genkeypair \
-            -v \
-            -keystore ~/.android/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.android"
 
-      - name: Export Godot Project
-        id: export
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA \
+              -validity 10000
+          fi
+
+      - name: Export Godot project
         uses: firebelley/godot-export@v8.0.0
         env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/.android/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         with:
@@ -59,63 +59,63 @@ jobs:
           export_debug: true
           verbose: true
 
-      - name: Debug export files
+      - name: Show exported files
+        run: |
+          echo "=== EXPORTED FILES ==="
+          find build -type f -print
+
+      - name: Locate exports
+        id: locate
         shell: bash
         run: |
-          echo "=== BUILD DIRECTORY ==="
-          find build -maxdepth 4 -type f -print 2>/dev/null || true
-      
-          echo "=== CHECK EXPECTED FILES ==="
-      
-          for file in \
-            build/web/index.html \
-            build/android/game.apk \
-            build/windows/game.exe \
-            build/linux/game.x86_64
-          do
-            if [ -f "$file" ]; then
-              echo "FOUND: $file"
-            else
-              echo "MISSING: $file"
-            fi
-          done
+          set -e
+
+          WEB=$(find build -type f -name "index.html" -print -quit)
+          APK=$(find build -type f -name "*.apk" -print -quit)
+          EXE=$(find build -type f -name "*.exe" -print -quit)
+          LINUX=$(find build -type f -name "*.x86_64" -print -quit)
+
+          [ -n "$WEB" ] || { echo "ERROR: Web export not found"; exit 1; }
+          [ -n "$APK" ] || { echo "ERROR: Android APK not found"; exit 1; }
+          [ -n "$EXE" ] || { echo "ERROR: Windows EXE not found"; exit 1; }
+          [ -n "$LINUX" ] || { echo "ERROR: Linux executable not found"; exit 1; }
+
+          echo "web_dir=$(dirname "$WEB")" >> "$GITHUB_OUTPUT"
+          echo "android_apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "windows_dir=$(dirname "$EXE")" >> "$GITHUB_OUTPUT"
+          echo "linux_dir=$(dirname "$LINUX")" >> "$GITHUB_OUTPUT"
+
+          echo "All four exports found!"
 
       - name: Install Butler
         run: |
           mkdir -p "$HOME/.local/bin"
-          curl --fail --location --retry 3 \
-            https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default \
-            -o /tmp/butler.zip
+          curl -L https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default -o /tmp/butler.zip
           unzip -o /tmp/butler.zip -d "$HOME/.local/bin"
           chmod +x "$HOME/.local/bin/butler"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/butler" version
 
-      - name: Publish Web
+      - name: Upload Web to itch.io
+        run: |
+          butler push "${{ steps.locate.outputs.web_dir }}" pacsfury12/fragile-bones-2:html5
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          butler push build/web pacsfury12/fragile-bones-2:html5
 
-      - name: Prepare Android Upload
+      - name: Upload Android to itch.io
         run: |
-          mkdir -p build/android-upload
-          cp build/android/game.apk build/android-upload/
-
-      - name: Publish Android
+          butler push "${{ steps.locate.outputs.android_apk }}" pacsfury12/fragile-bones-2:android
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          butler push build/android-upload pacsfury12/fragile-bones-2:android
 
-      - name: Publish Windows
+      - name: Upload Windows to itch.io
+        run: |
+          butler push "${{ steps.locate.outputs.windows_dir }}" pacsfury12/fragile-bones-2:windows
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          butler push build/windows pacsfury12/fragile-bones-2:windows
 
-      - name: Publish Linux
+      - name: Upload Linux to itch.io
+        run: |
+          butler push "${{ steps.locate.outputs.linux_dir }}" pacsfury12/fragile-bones-2:linux
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          butler push build/linux pacsfury12/fragile-bones-2:linux
