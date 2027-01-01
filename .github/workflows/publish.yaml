@@ -61,7 +61,7 @@ jobs:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
           CHANNEL: html5
           ITCH_GAME: fragile-bones
-          ITCH_USER: pacsfury
+          ITCH_USER: Pacsfury12
           PACKAGE: build/web
 
       - name: Publish Android
@@ -70,7 +70,7 @@ jobs:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
           CHANNEL: android
           ITCH_GAME: fragile-bones
-          ITCH_USER: pacsfury
+          ITCH_USER: Pacsfury12
           PACKAGE: build/android/game.apk
 
       - name: Publish Windows
@@ -79,7 +79,7 @@ jobs:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
           CHANNEL: windows
           ITCH_GAME: fragile-bones
-          ITCH_USER: pacsfury
+          ITCH_USER: Pacsfury12
           PACKAGE: build/windows
 
       - name: Publish Linux
@@ -88,5 +88,5 @@ jobs:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
           CHANNEL: linux
           ITCH_GAME: fragile-bones
-          ITCH_USER: pacsfury
+          ITCH_USER: Pacsfury12
           PACKAGE: build/linux
