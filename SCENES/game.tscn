@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://iob6xb17pxwg" path="res://SCENES/music.tscn" id="4_rmssh"]
 [ext_resource type="PackedScene" uid="uid://t0imhshrw7yw" path="res://SCENES/barrel_tp.tscn" id="5_5m27e"]
 [ext_resource type="PackedScene" uid="uid://ce2jv73j21ei5" path="res://SCENES/enemy.tscn" id="7_ggca4"]
+[ext_resource type="Theme" uid="uid://nf3nragvjlkl" path="res://ASSETS/Styles/main_menu.tres" id="8_5j11q"]
+[ext_resource type="Script" uid="uid://cbc2a11kjvipy" path="res://SCRIPTS/canvas_layer.gd" id="8_63oq4"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_ltfqq"]
 
@@ -16,15 +18,15 @@
 unique_name_in_owner = true
 position = Vector2(-497, -73)
 
-[node name="CollisionShape2D" parent="Player" index="0"]
+[node name="CollisionShape2D" parent="Player" index="0" unique_id=1182051227]
 position = Vector2(586, 178)
 
-[node name="Camera2D" parent="Player" index="1"]
+[node name="Camera2D" parent="Player" index="1" unique_id=469589424]
 position = Vector2(585, 175)
 script = ExtResource("2_ltfqq")
 noise = SubResource("FastNoiseLite_ltfqq")
 
-[node name="AnimatedSprite2D" parent="Player" index="2"]
+[node name="AnimatedSprite2D" parent="Player" index="2" unique_id=599455287]
 position = Vector2(588, 179)
 animation = &"idle"
 
@@ -53,10 +55,50 @@ position = Vector2(2057, 335)
 [node name="spike_trap3" parent="spikes" unique_id=1590778610 instance=ExtResource("3_l2rif")]
 position = Vector2(2130, 335)
 
-[node name="Node" type="Node" parent="." unique_id=2121164803]
+[node name="enemies" type="Node" parent="." unique_id=2121164803]
 
-[node name="Enemy" parent="Node" unique_id=1006727622 instance=ExtResource("7_ggca4")]
+[node name="Enemy" parent="enemies" unique_id=1006727622 instance=ExtResource("7_ggca4")]
 position = Vector2(773.99994, 112.99999)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=906546298]
+script = ExtResource("8_63oq4")
+TEST_TOUCH = true
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="CanvasLayer" unique_id=1344196729]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 95.0
+offset_top = -145.0
+offset_right = 155.0
+offset_bottom = -85.0
+grow_vertical = 0
+joystick_size = 140.0
+tip_size = 70.0
+action_left = &"a"
+action_right = &"d"
+action_up = &"space"
+
+[node name="Attack" type="Button" parent="CanvasLayer" unique_id=816952369]
+offset_left = 992.0
+offset_top = 462.0
+offset_right = 1017.0
+offset_bottom = 493.0
+scale = Vector2(4.04, 4.04)
+theme = ExtResource("8_5j11q")
+text = " X "
+
+[node name="Dash" type="Button" parent="CanvasLayer" unique_id=625746210]
+offset_left = 237.99997
+offset_top = 472.0
+offset_right = 264.99997
+offset_bottom = 503.0
+scale = Vector2(4.04, 4.04)
+theme = ExtResource("8_5j11q")
+text = "->>"
+
+[connection signal="pressed" from="CanvasLayer/Attack" to="CanvasLayer" method="_on_attack_pressed"]
+[connection signal="pressed" from="CanvasLayer/Dash" to="CanvasLayer" method="_on_dash_pressed"]
 
 [editable path="Player"]
 [editable path="Music"]

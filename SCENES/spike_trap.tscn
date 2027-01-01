@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://desyaip5kp5n7"]
+[gd_scene format=3 uid="uid://desyaip5kp5n7"]
 
 [ext_resource type="Script" uid="uid://cemygepo15nsh" path="res://SCRIPTS/spike_trap.gd" id="1_77jah"]
 [ext_resource type="Texture2D" uid="uid://do8md27fcuiyb" path="res://ASSETS/Images/traps/spikes_retract.png" id="2_it68e"]
@@ -62,7 +62,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_f7hnr")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 2.0
 }]
@@ -70,18 +70,18 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_swovp"]
 size = Vector2(18, 16)
 
-[node name="spike_trap" type="Node2D"]
+[node name="spike_trap" type="Node2D" unique_id=1314486982]
 scale = Vector2(4, 4)
 script = ExtResource("1_77jah")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1550910401]
 sprite_frames = SubResource("SpriteFrames_fuyaw")
 autoplay = "default"
 frame_progress = 0.27343267
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=657702780]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=805781948]
 position = Vector2(1, 1)
 shape = SubResource("RectangleShape2D_swovp")
 

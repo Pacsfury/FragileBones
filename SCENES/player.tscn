@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://dp7bqypjnw2of"]
+[gd_scene format=3 uid="uid://dp7bqypjnw2of"]
 
 [ext_resource type="Script" uid="uid://b6b005u7hn8b6" path="res://SCRIPTS/player.gd" id="1_85nbx"]
 [ext_resource type="Texture2D" uid="uid://cf8w2ljjy0vvd" path="res://ASSETS/Images/Dungeon/Sprites/skeleton.png" id="2_ai16o"]
@@ -67,7 +67,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_b8es0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 2.0
 }, {
@@ -87,7 +87,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_sr02u")
 }],
-"loop": false,
+"loop": 0,
 "name": &"sword",
 "speed": 5.0
 }, {
@@ -110,21 +110,21 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_avrdf")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 5.0
 }]
 
-[node name="player" type="CharacterBody2D"]
+[node name="player" type="CharacterBody2D" unique_id=1969834870]
 script = ExtResource("1_85nbx")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1182051227]
 position = Vector2(41.5, 47.5)
 shape = SubResource("RectangleShape2D_k0u5k")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=469589424]
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=599455287]
 light_mask = 3
 visibility_layer = 3
 position = Vector2(37, 48)
