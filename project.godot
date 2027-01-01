@@ -13,6 +13,7 @@ config_version=5
 config/name="Fragile Bones"
 run/main_scene="uid://vyl0h2ulr615"
 config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="uid://cv4mr44rhpsll"
 
 [autoload]
 
