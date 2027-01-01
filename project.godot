@@ -19,6 +19,11 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 Options="*res://SCRIPTS/options.gd"
 Music="*res://SCRIPTS/music.gd"
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [global_group]
 
 barrel_tp=""
@@ -177,5 +182,5 @@ dash={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-environment/defaults/default_clear_color=Color(0.76861584, 0.80474764, 0.6603786, 1)
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.76861584, 0.80474764, 0.6603786, 1)
